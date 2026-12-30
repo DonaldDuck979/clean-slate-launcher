@@ -1,9 +1,0 @@
-expo.modules.cleanslate.clean-slate-native-pngs-0 /home/user/clean-slate-launcher/modules/clean-slate/android/build/generated/res/pngs/release
-expo.modules.cleanslate.clean-slate-native-updated_navigation_xml-1 /home/user/clean-slate-launcher/modules/clean-slate/android/build/generated/updated_navigation_xml/release
-expo.modules.cleanslate.clean-slate-native-mergeReleaseResources-2 /home/user/clean-slate-launcher/modules/clean-slate/android/build/intermediates/incremental/release/mergeReleaseResources/merged.dir
-expo.modules.cleanslate.clean-slate-native-mergeReleaseResources-3 /home/user/clean-slate-launcher/modules/clean-slate/android/build/intermediates/incremental/release/mergeReleaseResources/stripped.dir
-expo.modules.cleanslate.clean-slate-native-release-4 /home/user/clean-slate-launcher/modules/clean-slate/android/build/intermediates/merged_res/release/mergeReleaseResources
-expo.modules.cleanslate.clean-slate-native-release-5 /home/user/clean-slate-launcher/modules/clean-slate/android/build/intermediates/packaged_res/release/packageReleaseResources
-expo.modules.cleanslate.clean-slate-native-main-6 /home/user/clean-slate-launcher/modules/clean-slate/android/src/main/res
-expo.modules.cleanslate.clean-slate-native-release-7 /home/user/clean-slate-launcher/modules/clean-slate/android/src/release/res
-gradleHome-0 /root/.gradle

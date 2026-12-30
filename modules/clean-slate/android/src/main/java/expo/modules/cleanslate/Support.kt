@@ -66,7 +66,7 @@ internal object DefaultApps {
 }
 
 internal fun CommApp.Companion.forPackage(context: Context, packageName: String): CommApp? =
-  entries.firstOrNull { packageName in it.packages }
+  CommApp.entries.firstOrNull { packageName in it.packages }
     ?: when (packageName) {
       DefaultApps.dialer(context) -> CommApp.PHONE
       DefaultApps.sms(context) -> CommApp.SMS
