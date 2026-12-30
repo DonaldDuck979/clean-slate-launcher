@@ -1,0 +1,9 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "modules": [
+      "expo.modules.cleanslate.CleanSlateModule",
+      "expo.modules.cleanslate.CallControlModule"
+    ]
+  }
+}
