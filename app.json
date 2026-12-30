@@ -1,7 +1,8 @@
 {
   "expo": {
     "name": "Clean Slate",
-    "slug": "clean-slate",
+    "slug": "tylenol-pharma",
+    "owner": "tylenoliiis-team",
     "scheme": "cleanslate",
     "version": "1.0.0",
     "platforms": [
@@ -38,6 +39,11 @@
         }
       ],
       "./plugins/withCleanSlate"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "468e967c-bf82-4fb3-b9e5-6d14391e8f8b"
+      }
+    }
   }
 }

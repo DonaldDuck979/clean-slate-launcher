@@ -12,7 +12,6 @@ You need an Expo account. Nothing has to be installed or compiled locally.
 ```sh
 npm install
 npx eas-cli@latest login
-npx eas-cli@latest init                                       # once: links the project to your account
 npx eas-cli@latest build --platform android --profile preview
 ```
 
