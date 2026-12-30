@@ -38,6 +38,26 @@ object ContactNames {
   /** Removes the "(3 messages)" some apps add to the sender's name. */
   fun clean(raw: String): String = raw.trim().replace(COUNT_SUFFIX, "").trim()
 
+  /** Short codes, which businesses text from, don't count. */
+  fun isPhoneNumber(name: String): Boolean =
+    Regex("[+(]?[\\d\\s().-]+").matches(name) && name.count(Char::isDigit) >= 7
+
   /** The same person in two apps shares a key when their display names match. */
   fun key(name: String): String = clean(name).lowercase().replace(Regex("\\s+"), " ")
+}
+
+object MessageText {
+  /**
+   * Some apps repeat every unread message each time a new one arrives. Returns only what is new,
+   * or null when nothing is. [recent] holds this person's latest messages, oldest first.
+   */
+  fun newPart(body: String, recent: List<String>): String? {
+    for (count in recent.size downTo 1) {
+      val seen = recent.takeLast(count).joinToString("\n")
+      if (body.startsWith("$seen\n")) return body.removePrefix("$seen\n")
+      // A single repeated message can be real: people do send "ok" twice.
+      if (count > 1 && body == seen) return null
+    }
+    return body
+  }
 }

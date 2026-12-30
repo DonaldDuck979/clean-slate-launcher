@@ -62,7 +62,13 @@ internal class InboxDatabase private constructor(context: Context) :
     val db = writableDatabase
     db.beginTransaction()
     try {
-      for (message in messages) {
+      for (incoming in messages) {
+        val message = if (incoming.exactTime) {
+          incoming
+        } else {
+          val body = MessageText.newPart(incoming.body, recentFrom(db, key, incoming.app)) ?: continue
+          incoming.copy(body = body)
+        }
         if (isRepost(db, key, message)) continue
         val row = ContentValues().apply {
           put("contact_key", key)
@@ -82,6 +88,12 @@ internal class InboxDatabase private constructor(context: Context) :
     }
     return added
   }
+
+  private fun recentFrom(db: SQLiteDatabase, key: String, app: String): List<String> = db.rawQuery(
+    """SELECT body FROM messages WHERE contact_key = ? AND app = ? AND outgoing = 0
+      ORDER BY timestamp DESC, id DESC LIMIT 20""",
+    arrayOf(key, app)
+  ).mapRows { it.getString(0) }.reversed()
 
   /**
    * Apps repost a notification to update it. A reply sent from here comes back in the app's own

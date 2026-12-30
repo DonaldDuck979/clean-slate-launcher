@@ -21,9 +21,13 @@ internal object ReplyActionCache {
 
   private fun id(contactKey: String, app: String) = "$app|$contactKey"
 
-  /** Finds the action that accepts typed text, preferring the one marked as a reply. */
+  /**
+   * Finds the action that accepts typed text, preferring the one marked as a reply. Some apps
+   * offer it only to watches, so those actions count too.
+   */
   fun findReplyAction(notification: Notification): Notification.Action? {
-    val typed = notification.actions.orEmpty().filter { action ->
+    val all = notification.actions.orEmpty().toList() + Notification.WearableExtender(notification).actions
+    val typed = all.filter { action ->
       action.actionIntent != null && action.remoteInputs.orEmpty().any { it.allowFreeFormInput }
     }
     return typed.firstOrNull { it.semanticAction == Notification.Action.SEMANTIC_ACTION_REPLY }

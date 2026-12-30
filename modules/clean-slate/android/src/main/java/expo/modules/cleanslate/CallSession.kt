@@ -100,11 +100,22 @@ internal object CallSession {
         status != Status.ONGOING -> null
         sameCall && previous.startedAt != null -> previous.startedAt
         else -> System.currentTimeMillis()
+      },
+      // Phones without an earpiece, and some video calls, start on the speaker.
+      speaker = if (status == Status.ONGOING && previous.status != Status.ONGOING) {
+        isOnSpeaker(context.getSystemService(AudioManager::class.java))
+      } else {
+        previous.speaker
       }
     )
     if (state != previous) Bus.emit(Bus.Topic.CALL)
 
     if (status == Status.INCOMING && !(sameCall && previous.status == Status.INCOMING)) raise(context)
+    // The calling app brings its own screen forward when a call we placed connects, which can be
+    // long after the curtain has gone.
+    if (previous.status == Status.DIALING && status == Status.ONGOING) {
+      mainHandler.postDelayed({ raise(context) }, 900)
+    }
     return true
   }
 

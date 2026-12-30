@@ -125,8 +125,14 @@ class CleanSlateNotificationListener : NotificationListenerService() {
 
     if (replyAction != null) ReplyActionCache.put(key, app.id, sbn.key, replyAction)
 
-    // Messages apps attach the sender's number, which later lets us start a chat or call.
-    val number = firstOther?.uri?.takeIf { group == null && it.startsWith("tel:") }?.removePrefix("tel:")
+    // The sender's number later lets us start a chat or call. Messages apps attach it, or show it
+    // as the name when the sender isn't in the address book.
+    val number = when {
+      group != null -> null
+      firstOther?.uri?.startsWith("tel:") == true -> firstOther.uri?.removePrefix("tel:")
+      app == CommApp.SMS && ContactNames.isPhoneNumber(contact) -> contact
+      else -> null
+    }
 
     io.execute {
       val db = InboxDatabase.get(this)

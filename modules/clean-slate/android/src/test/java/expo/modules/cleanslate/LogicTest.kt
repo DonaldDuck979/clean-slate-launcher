@@ -83,4 +83,19 @@ class LogicTest {
     assertEquals(ContactNames.key("Maya  Chen"), ContactNames.key("maya chen (3 messages)"))
     assertEquals("Maya (work)", ContactNames.clean("Maya (work)"))
   }
+
+  @Test fun `only full numbers count as phone numbers`() {
+    assertTrue(ContactNames.isPhoneNumber("(555) 123-4567"))
+    assertTrue(ContactNames.isPhoneNumber("+44 20 7946 0000"))
+    assertFalse(ContactNames.isPhoneNumber("72345"))
+    assertFalse(ContactNames.isPhoneNumber("Maya 5551234567"))
+  }
+
+  @Test fun `repeated unread messages are stored once`() {
+    assertEquals("Hi", MessageText.newPart("Hi", emptyList()))
+    assertEquals("C", MessageText.newPart("A\nB\nC", listOf("Old", "A", "B")))
+    assertEquals(null, MessageText.newPart("A\nB", listOf("A", "B")))
+    assertEquals("ok", MessageText.newPart("ok", listOf("ok")))
+    assertEquals("Apple pie", MessageText.newPart("Apple pie", listOf("Apple")))
+  }
 }

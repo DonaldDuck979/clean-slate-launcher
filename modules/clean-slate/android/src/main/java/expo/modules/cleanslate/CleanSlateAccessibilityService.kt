@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.Rect
 import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.AlarmClock
@@ -198,7 +199,10 @@ class CleanSlateAccessibilityService : AccessibilityService() {
     return root?.let(::reader)
   }
 
-  private fun reader(root: AccessibilityNodeInfo) = ScreenReader(root, resources.displayMetrics.heightPixels)
+  private fun reader(root: AccessibilityNodeInfo): ScreenReader {
+    val size = resources.displayMetrics
+    return ScreenReader(root, Rect(0, 0, size.widthPixels, size.heightPixels), CurtainOverlayManager.isShowing)
+  }
 
   private fun updateTally() {
     val on = getSystemService(PowerManager::class.java).isInteractive

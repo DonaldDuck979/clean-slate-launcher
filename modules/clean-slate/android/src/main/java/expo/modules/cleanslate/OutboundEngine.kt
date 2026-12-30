@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.SystemClock
 import android.telephony.TelephonyManager
+import android.util.Log
 import androidx.core.content.ContextCompat
 
 /**
@@ -60,8 +61,12 @@ internal object OutboundEngine {
   }
 
   private const val POLL_MS = 250L
+
+  /** Covers the other app starting from cold, which can take a while on older phones. */
+  private const val OPEN_TIMEOUT_MS = 15_000L
   private const val STEP_TIMEOUT_MS = 6_000L
   private const val OPTIONAL_TIMEOUT_MS = 1_500L
+  private const val CALL_START_TIMEOUT_MS = 5_000L
 
   private var run: Run? = null
   private val poll = Runnable { tick() }
@@ -112,12 +117,32 @@ internal object OutboundEngine {
         done(Outcome.MANUAL, "Couldn't confirm the right chat or button, so $stopped. Finish in ${request.app.label}.")
         return@begin
       }
-      if (request.call) CallSession.markDialing(context, request.app, plan.packageName, request.name)
-      // Give the app a moment to act on the tap before covering it with Clean Slate.
-      mainHandler.postDelayed({ AppFront.bring(context) }, 900)
-      mainHandler.postDelayed({ CurtainOverlayManager.dismiss() }, 1_400)
+      if (request.call) {
+        CallSession.markDialing(context, request.app, plan.packageName, request.name)
+        returnOnceCallStarts(context, SystemClock.uptimeMillis() + CALL_START_TIMEOUT_MS)
+      } else {
+        comeBack(context)
+      }
       done(Outcome.DONE, null)
     }
+  }
+
+  /**
+   * The calling app opens its own call screen at some point after the tap. Coming back before that
+   * would leave its screen on top, so wait for its call notification.
+   */
+  private fun returnOnceCallStarts(context: Context, deadline: Long) {
+    if (CallSession.state.status == CallSession.Status.ONGOING || SystemClock.uptimeMillis() > deadline) {
+      comeBack(context)
+    } else {
+      mainHandler.postDelayed({ returnOnceCallStarts(context, deadline) }, POLL_MS)
+    }
+  }
+
+  /** Gives the app a moment to act on the tap before covering it with Clean Slate. */
+  private fun comeBack(context: Context) {
+    mainHandler.postDelayed({ AppFront.bring(context) }, 900)
+    mainHandler.postDelayed({ CurtainOverlayManager.dismiss() }, 1_400)
   }
 
   /** Opens an app that is already in a call and presses one of its buttons. */
@@ -169,13 +194,15 @@ internal object OutboundEngine {
     val service = CleanSlateAccessibilityService.instance
     val finished = service?.screenOf(current.packageName)?.let { perform(step, it, current.packageName) } ?: false
     val waited = SystemClock.uptimeMillis() - current.stepStartedAt
+    // Never logs names, numbers or message text.
+    Log.d(TAG, "${current.packageName} step ${current.index} (${step.javaClass.simpleName}) done=$finished after ${waited}ms")
     val skip = step is Step.Tap && step.optional && waited > OPTIONAL_TIMEOUT_MS
     when {
       finished || skip -> {
         current.index++
         current.stepStartedAt = SystemClock.uptimeMillis()
       }
-      waited > STEP_TIMEOUT_MS -> {
+      waited > (if (current.index == 0) OPEN_TIMEOUT_MS else STEP_TIMEOUT_MS) -> {
         stop()
         current.done(false)
         return

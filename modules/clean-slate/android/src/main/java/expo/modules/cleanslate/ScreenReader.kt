@@ -5,8 +5,19 @@ import android.os.Build
 import android.os.Bundle
 import android.view.accessibility.AccessibilityNodeInfo
 
-/** Finds and presses things in one app's window. Holds nodes only for a single look. */
-internal class ScreenReader(private val root: AccessibilityNodeInfo, private val screenHeight: Int) {
+/**
+ * Finds and presses things in one app's window. Holds nodes only for a single look.
+ *
+ * [underCurtain] says the curtain covers the app. Android then reports everything below as not
+ * visible, because it subtracts touchable windows on top, so being laid out on screen has to do.
+ * Views the app hides itself are not in the tree either way.
+ */
+internal class ScreenReader(
+  private val root: AccessibilityNodeInfo,
+  private val screen: Rect,
+  private val underCurtain: Boolean
+) {
+  private val screenHeight = screen.height()
 
   private val nodes: List<AccessibilityNodeInfo> by lazy {
     val found = ArrayList<AccessibilityNodeInfo>()
@@ -16,18 +27,18 @@ internal class ScreenReader(private val root: AccessibilityNodeInfo, private val
       found += node
       for (i in 0 until node.childCount) node.getChild(i)?.let(queue::addLast)
     }
-    found.filter { it.isVisibleToUser }
+    found.filter(::isShown)
   }
 
   fun hasLargeView(ids: List<String>): Boolean = ids.any { id ->
-    root.findAccessibilityNodeInfosByViewId(id).any { it.isVisibleToUser && isLarge(it) }
+    root.findAccessibilityNodeInfosByViewId(id).any { isShown(it) && isLarge(it) }
   }
 
   fun byId(id: String): AccessibilityNodeInfo? =
-    root.findAccessibilityNodeInfosByViewId(id).firstOrNull { it.isVisibleToUser }
+    root.findAccessibilityNodeInfosByViewId(id).firstOrNull(::isShown)
 
   fun containingText(text: String): List<AccessibilityNodeInfo> =
-    root.findAccessibilityNodeInfosByText(text).filter { it.isVisibleToUser }
+    root.findAccessibilityNodeInfosByText(text).filter(::isShown)
 
   fun isLarge(node: AccessibilityNodeInfo) = bounds(node).height() >= screenHeight * 0.6
 
@@ -75,6 +86,9 @@ internal class ScreenReader(private val root: AccessibilityNodeInfo, private val
   fun pressEnter(box: AccessibilityNodeInfo?): Boolean =
     box != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
       box.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
+
+  private fun isShown(node: AccessibilityNodeInfo) =
+    node.isVisibleToUser || (underCurtain && Rect.intersects(bounds(node), screen))
 
   private fun labels(node: AccessibilityNodeInfo) =
     listOfNotNull(node.text?.toString()?.trim(), node.contentDescription?.toString()?.trim())

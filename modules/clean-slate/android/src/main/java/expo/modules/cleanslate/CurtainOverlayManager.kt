@@ -24,7 +24,7 @@ import android.widget.TextView
  * Main thread only.
  */
 internal object CurtainOverlayManager {
-  private const val MAX_VISIBLE_MS = 30_000L
+  private const val MAX_VISIBLE_MS = 40_000L
 
   private var view: View? = null
   private var windowManager: WindowManager? = null
