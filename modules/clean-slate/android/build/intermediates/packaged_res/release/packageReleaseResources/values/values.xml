@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clean_slate_accessibility_description">Steps out of endless short-video feeds, pauses you after long scrolling or during bedtime, counts today\'s screen time, and presses the send or call button in a messaging app when you start a message or call from Clean Slate. Screen content is checked on this phone and is never stored or sent anywhere.</string>
+    <string name="clean_slate_accessibility_label">Clean Slate guard</string>
+    <string name="clean_slate_listener_label">Clean Slate inbox</string>
+</resources>

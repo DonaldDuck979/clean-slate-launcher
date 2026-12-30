@@ -108,7 +108,8 @@ internal object OutboundEngine {
     begin(plan.packageName, plan.steps) { ok ->
       if (!ok) {
         CurtainOverlayManager.dismiss()
-        done(Outcome.MANUAL, "Couldn't confirm the right chat or button, so nothing was pressed. Finish in ${request.app.label}.")
+        val stopped = if (request.call) "no call was placed" else "nothing was sent"
+        done(Outcome.MANUAL, "Couldn't confirm the right chat or button, so $stopped. Finish in ${request.app.label}.")
         return@begin
       }
       if (request.call) CallSession.markDialing(context, request.app, plan.packageName, request.name)

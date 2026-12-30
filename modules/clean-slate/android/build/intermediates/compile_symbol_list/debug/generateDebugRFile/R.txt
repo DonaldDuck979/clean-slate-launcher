@@ -1,0 +1,4 @@
+int string clean_slate_accessibility_description 0x0
+int string clean_slate_accessibility_label 0x0
+int string clean_slate_listener_label 0x0
+int xml clean_slate_accessibility 0x0

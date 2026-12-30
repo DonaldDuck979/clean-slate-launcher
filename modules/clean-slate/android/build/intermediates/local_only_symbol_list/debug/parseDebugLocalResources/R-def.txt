@@ -1,0 +1,6 @@
+R_DEF: Internal format may change without notice
+local
+string clean_slate_accessibility_description
+string clean_slate_accessibility_label
+string clean_slate_listener_label
+xml clean_slate_accessibility
